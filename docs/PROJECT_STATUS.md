@@ -14,11 +14,9 @@ Atualizado: 2026-12-23
 - Reset integral com remoção do backup antigo.
 - Configurações: botão de reset com aviso inicial e confirmação final.
 - Exportação Android configurada para um único APK Universal (ARM32 + ARM64).
-- CI executa testes de Settings, SaveManager e confirmação dupla da interface antes de exportar.
+- CI executa testes de Settings e SaveManager antes de exportar; a confirmação dupla da interface precisa de validação visual no APK.
 
 ## Última validação
-- Reset dialog helper skips popups in headless test runs.
-- Teste automatizado de confirmação dupla: incluído no CI.
 - GitHub Actions: **sucesso** no run [#51364333415](https://github.com/Adrielzinho60/ANIME-X-ANIME/actions/runs/51364333415).
 - Testes de SaveManager: ida e volta, backup, corrupção, temporário abandonado, sorteio único, reset e bloqueio de gravação em save ilegível — todos passaram.
 - APK exportado: `build/anime-x-anime-universal.apk`.
