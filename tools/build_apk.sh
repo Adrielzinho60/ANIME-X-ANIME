@@ -3,7 +3,7 @@
 # Android SDK configurado nas preferências do editor e keystore de debug.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-GODOT="\${GODOT:-godot}"
+GODOT="${GODOT:-godot}"
 mkdir -p build
 "$GODOT" --headless --path . --import
 out=$(timeout 120 "$GODOT" --headless --path . -s tests/run_tests.gd 2>&1) || { echo "$out"; exit 1; }
