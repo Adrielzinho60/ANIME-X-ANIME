@@ -24,6 +24,9 @@ var _intro: PanelContainer
 
 func _ready() -> void:
 	randomize()
+	for action in ["move_left", "move_right", "move_forward", "move_back"]:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action)
 	_build_environment()
 	_build_island()
 	_create_player()
@@ -103,12 +106,14 @@ func _build_island() -> void:
 	water.material_override = _material(Color("#286f9b"), 0.18, 0.25)
 	add_child(water)
 	var island_body := StaticBody3D.new()
+	island_body.name = "WorldGround"
 	island_body.position.y = -1.0
 	var island_mesh := CylinderMesh.new()
 	island_mesh.top_radius = 32.0
 	island_mesh.bottom_radius = 29.0
 	island_mesh.height = 2.0
 	var land := MeshInstance3D.new()
+	land.name = "Land"
 	land.mesh = island_mesh
 	land.material_override = _material(Color("#75a978"))
 	island_body.add_child(land)
@@ -395,13 +400,7 @@ func _attack() -> void:
 		boss_health = maxi(0, boss_health - int(CHARACTERS[selected_id].power))
 		status_label.text = "Chefe atingido! HP: %d" % boss_health
 		if boss_health == 0:
-			boss_active = false
-			var boss := get_node_or_null("Boss")
-			if boss != null:
-				boss.queue_free()
-			SaveManager.data.resources["cristal_dimensional"] = int(SaveManager.data.resources.get("cristal_dimensional", 0)) + 1
-			SaveManager.save_game()
-			status_label.text = "Chefe derrotado! Cristal dimensional obtido."
+			_defeat_boss()
 	else:
 		status_label.text = "Ataque executado — aproxime-se de um portal para viajar."
 
@@ -411,7 +410,16 @@ func _use_skill() -> void:
 	if boss_active:
 		boss_health = maxi(0, boss_health - int(info.power * 2))
 		if boss_health == 0:
-			_attack()
+		_defeat_boss()
+
+func _defeat_boss() -> void:
+	boss_active = false
+	var boss := get_node_or_null("Boss")
+	if boss != null:
+		boss.queue_free()
+	SaveManager.data.resources["cristal_dimensional"] = int(SaveManager.data.resources.get("cristal_dimensional", 0)) + 1
+	SaveManager.save_game()
+	status_label.text = "Chefe derrotado! Cristal dimensional obtido."
 
 func _update_status() -> void:
 	if status_label == null:
