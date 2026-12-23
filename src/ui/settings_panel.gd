@@ -93,7 +93,7 @@ func _on_reset_confirmed() -> void:
 		_reset_result.dialog_text = "Todo o progresso foi redefinido. Um novo personagem inicial será sorteado quando uma nova partida começar."
 	else:
 		_reset_result.dialog_text = "Não foi possível redefinir o progresso. O save anterior foi preservado. Erro: %s" % error_string(reset_error)
-	_reset_result.popup_centered()
+	_show_dialog(_reset_result)
 
 
 func _show_dialog(dialog: Window) -> void:
