@@ -45,9 +45,9 @@ func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(test_path + ".tmp"))
 
 	# Sorteio ocorre uma vez e persiste.
-	var starter := second.draw_starter(["heroi_a", "heroi_b", "heroi_c"])
+	var starter: StringName = second.draw_starter(["heroi_a", "heroi_b", "heroi_c"])
 	_check(not starter.is_empty(), "primeiro personagem é sorteado")
-	var repeated := second.draw_starter(["outro_a", "outro_b"])
+	var repeated: StringName = second.draw_starter(["outro_a", "outro_b"])
 	_check(repeated == starter, "personagem inicial não muda")
 	var third: Variant = ManagerScript.new()
 	third.path = test_path
