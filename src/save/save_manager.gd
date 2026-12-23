@@ -18,8 +18,6 @@ func _ready() -> void:
 func load_game() -> bool:
 	_load_blocked = false
 	data = SaveData.new()
-	var main_path := _absolute(path)
-	var backup_path := _absolute(path + ".bak")
 	if not FileAccess.file_exists(path) and not FileAccess.file_exists(path + ".bak"):
 		return true
 	var primary := _read_valid(path)
@@ -29,7 +27,7 @@ func load_game() -> bool:
 	var backup := _read_valid(path + ".bak")
 	if backup != null:
 		var backup_bytes := FileAccess.get_file_as_bytes(path + ".bak")
-		var restore_error := _write_bytes_atomic(main_path, backup_bytes, false)
+		var restore_error := _write_bytes_atomic(_absolute(path), backup_bytes, false)
 		if restore_error == OK:
 			data = backup
 			return true
@@ -46,14 +44,12 @@ func save_game() -> Error:
 		return ERR_FILE_CORRUPT
 	if data == null:
 		data = SaveData.new()
-	var payload := data.to_dictionary()
-	var encoded_payload := JSON.stringify(payload)
+	var payload_json := JSON.stringify(data.to_dictionary())
 	var envelope := {
-		"payload": payload,
-		"checksum": _checksum(encoded_payload)
+		"payload_json": payload_json,
+		"checksum": _checksum(payload_json)
 	}
-	var bytes := JSON.stringify(envelope).to_utf8_buffer()
-	return _write_bytes_atomic(_absolute(path), bytes, true)
+	return _write_bytes_atomic(_absolute(path), JSON.stringify(envelope).to_utf8_buffer(), true)
 
 
 func draw_starter(ids: Array) -> StringName:
@@ -89,16 +85,18 @@ func reset_all() -> Error:
 	var old_data := data
 	data = SaveData.new()
 	_load_blocked = false
-	var error := save_game()
+	var error := _write_bytes_atomic(
+		_absolute(path),
+		JSON.stringify({
+			"payload_json": JSON.stringify(data.to_dictionary()),
+			"checksum": _checksum(JSON.stringify(data.to_dictionary()))
+		}).to_utf8_buffer(),
+		false
+	)
 	if error != OK:
 		data = old_data
 		_load_blocked = previous_blocked
 		return error
-	var backup_abs := _absolute(path + ".bak")
-	if FileAccess.file_exists(path + ".bak"):
-		var remove_error := DirAccess.remove_absolute(backup_abs)
-		if remove_error != OK:
-			push_warning("Reset salvo, mas não foi possível remover o backup antigo: %s" % error_string(remove_error))
 	data_changed.emit()
 	return OK
 
@@ -109,16 +107,20 @@ func _read_valid(file_path: String) -> SaveData:
 	var file := FileAccess.open(file_path, FileAccess.READ)
 	if file == null:
 		return null
-	var text := file.get_as_text()
+	var envelope_text := file.get_as_text()
 	file.close()
-	var parsed: Variant = JSON.parse_string(text)
-	if typeof(parsed) != TYPE_DICTIONARY or not parsed.has("payload") or not parsed.has("checksum"):
+	var envelope: Variant = JSON.parse_string(envelope_text)
+	if typeof(envelope) != TYPE_DICTIONARY:
 		return null
-	if typeof(parsed.checksum) != TYPE_STRING or typeof(parsed.payload) != TYPE_DICTIONARY:
+	if typeof(envelope.get("payload_json")) != TYPE_STRING:
 		return null
-	if _checksum(JSON.stringify(parsed.payload)) != parsed.checksum:
+	if typeof(envelope.get("checksum")) != TYPE_STRING:
 		return null
-	return SaveDataType.from_dictionary(parsed.payload)
+	var payload_json: String = envelope.payload_json
+	if _checksum(payload_json) != envelope.checksum:
+		return null
+	var payload: Variant = JSON.parse_string(payload_json)
+	return SaveDataType.from_dictionary(payload)
 
 
 func _write_bytes_atomic(destination_abs: String, bytes: PackedByteArray, keep_backup: bool) -> Error:
@@ -132,19 +134,20 @@ func _write_bytes_atomic(destination_abs: String, bytes: PackedByteArray, keep_b
 		return FileAccess.get_open_error()
 	temp_file.store_buffer(bytes)
 	temp_file.flush()
-	var write_error := temp_file.get_error()
 	temp_file.close()
-	if write_error != OK:
-		return write_error
-	var temp_as_text := FileAccess.get_file_as_string(temp_abs)
-	if temp_as_text.is_empty() and bytes.size() > 0:
+	var check_bytes := FileAccess.get_file_as_bytes(temp_abs)
+	if check_bytes != bytes:
 		return ERR_FILE_CORRUPT
-	var parsed: Variant = JSON.parse_string(temp_as_text)
-	if typeof(parsed) != TYPE_DICTIONARY or not parsed.has("payload") or not parsed.has("checksum"):
+	var temp_text := check_bytes.get_string_from_utf8()
+	var envelope: Variant = JSON.parse_string(temp_text)
+	if typeof(envelope) != TYPE_DICTIONARY:
 		return ERR_FILE_CORRUPT
-	if typeof(parsed.payload) != TYPE_DICTIONARY or _checksum(JSON.stringify(parsed.payload)) != str(parsed.checksum):
+	if typeof(envelope.get("payload_json")) != TYPE_STRING or typeof(envelope.get("checksum")) != TYPE_STRING:
 		return ERR_FILE_CORRUPT
-	if SaveDataType.from_dictionary(parsed.payload) == null:
+	var payload_json: String = envelope.payload_json
+	if _checksum(payload_json) != envelope.checksum:
+		return ERR_FILE_CORRUPT
+	if SaveDataType.from_dictionary(JSON.parse_string(payload_json)) == null:
 		return ERR_FILE_CORRUPT
 
 	var backup_abs := destination_abs + ".bak"
@@ -165,7 +168,7 @@ func _write_bytes_atomic(destination_abs: String, bytes: PackedByteArray, keep_b
 	if not keep_backup and FileAccess.file_exists(backup_abs):
 		var cleanup_error := DirAccess.remove_absolute(backup_abs)
 		if cleanup_error != OK:
-			push_warning("Não foi possível remover backup: %s" % error_string(cleanup_error))
+			return cleanup_error
 	return OK
 
 
@@ -179,8 +182,6 @@ func _checksum(value: String) -> String:
 
 
 func _absolute(value: String) -> String:
-	if value.begins_with("user://"):
-		return ProjectSettings.globalize_path(value)
-	if value.begins_with("res://"):
+	if value.begins_with("user://") or value.begins_with("res://"):
 		return ProjectSettings.globalize_path(value)
 	return value
