@@ -9,6 +9,7 @@ config/icon="res://assets/ui/icon.svg"
 
 [autoload]
 Settings="*res://src/core/settings.gd"
+SaveManager="*res://src/save/save_manager.gd"
 
 [display]
 window/size/viewport_width=1280

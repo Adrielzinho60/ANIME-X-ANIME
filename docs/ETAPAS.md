@@ -3,8 +3,8 @@ Uma por vez. Só avança com testes nos aparelhos e aprovação do diretor.
 
 | # | Etapa | Critério de aprovação | Estado |
 |---|---|---|---|
-| 0 | Fundação e APKs | Abre e mostra o 3D em 32 e 64 bits | **Aguardando teste** |
-| 1 | Salvamento, configurações, reset | Progresso sobrevive a fechar/reiniciar; reset em 2 confirmações | - |
+| 0 | Fundação e APKs | Abre e mostra o 3D em 32 e 64 bits | **Aprovada pelo diretor** |
+| 1 | Salvamento, configurações, reset | Progresso sobrevive a fechar/reiniciar; reset em 2 confirmações | **CI aprovado; teste do APK em aparelhos pendente** |
 | 2 | Prova visual: 1 personagem anime animado | Visual aprovado e FPS ok no aparelho 32 bits | - |
 | 3 | Joystick, câmera, movimento, pulo, esquiva | Controle fluido com transições | - |
 | 4 | Combate: ataques, habilidades, inimigo, dano | Luta completa jogável | - |
