@@ -22,7 +22,8 @@ func _run() -> void:
 	manager.data.level = 7
 	manager.data.xp = 125
 	manager.data.inventory = {"pocao": 3}
-	_check(manager.save_game() == OK, "gravação inicial")
+	var first_save_error: Error = manager.save_game()
+	_check(first_save_error == OK, "gravação inicial: " + error_string(first_save_error))
 	var second: Variant = ManagerScript.new()
 	second.path = test_path
 	root.add_child(second)
@@ -32,7 +33,8 @@ func _run() -> void:
 
 	# Backup: segunda gravação mantém a versão anterior recuperável.
 	manager.data.level = 8
-	_check(manager.save_game() == OK, "segunda gravação cria backup")
+	var second_save_error: Error = manager.save_game()
+	_check(second_save_error == OK, "segunda gravação cria backup: " + error_string(second_save_error))
 	_write_text(test_path, "{arquivo quebrado")
 	_check(second.load_game(), "recuperação do backup")
 	_check(second.data.level == 7, "backup recupera versão anterior")
