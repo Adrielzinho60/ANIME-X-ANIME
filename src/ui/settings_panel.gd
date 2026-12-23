@@ -83,7 +83,12 @@ func _on_reset_notice_confirmed() -> void:
 
 
 func _on_reset_confirmed() -> void:
-	var reset_error: Error = SaveManager.reset_all()
+	var save_manager := get_node_or_null("/root/SaveManager")
+	if save_manager == null:
+		_reset_result.dialog_text = "O sistema de salvamento não está disponível."
+		_reset_result.popup_centered()
+		return
+	var reset_error: Error = save_manager.reset_all()
 	if reset_error == OK:
 		_reset_result.dialog_text = "Todo o progresso foi redefinido. Um novo personagem inicial será sorteado quando uma nova partida começar."
 	else:
