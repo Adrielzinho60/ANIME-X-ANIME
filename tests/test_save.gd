@@ -59,6 +59,9 @@ func _run() -> void:
 	var after_reset: Variant = ManagerScript.new()
 	after_reset.path = test_path
 	_check(not after_reset.load_game(), "backup antigo não ressuscita progresso")
+	var corrupt_before: PackedByteArray = FileAccess.get_file_as_bytes(test_path)
+	_check(after_reset.save_game() != OK, "save corrompido bloqueia gravação")
+	_check(FileAccess.get_file_as_bytes(test_path) == corrupt_before, "save ilegível não é sobrescrito")
 
 	_cleanup()
 	print("SAVE TESTS OK" if failures == 0 else "SAVE TESTS FALHARAM")
