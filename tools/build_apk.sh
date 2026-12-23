@@ -12,6 +12,9 @@ grep -q "TESTES OK" <<<"$out" && ! grep -q "SCRIPT ERROR" <<<"$out"
 save_out=$(timeout 120 "$GODOT" --headless --path . -s tests/test_save.gd 2>&1) || { echo "$save_out"; exit 1; }
 echo "$save_out"
 grep -q "SAVE TESTS OK" <<<"$save_out" && ! grep -q "SCRIPT ERROR" <<<"$save_out"
+ui_out=$(timeout 120 "$GODOT" --headless --path . -s tests/test_reset_ui.gd 2>&1) || { echo "$ui_out"; exit 1; }
+echo "$ui_out"
+grep -q "RESET UI TESTS OK" <<<"$ui_out" && ! grep -q "SCRIPT ERROR" <<<"$ui_out"
 apk="build/anime-x-anime-universal.apk"
 "$GODOT" --headless --path . --export-debug "Android Universal" "$apk"
 found=$(unzip -Z1 "$apk" | awk -F/ '$1=="lib"{print $2}' | sort -u | xargs)
