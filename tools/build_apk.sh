@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 GODOT="${GODOT:-godot}"
 mkdir -p build
 "$GODOT" --headless --path . --import
-out=$(timeout 120 "$GODOT" --headless --path . -s tests/run_tests.gd 2>&1) || { echo "$out"; exit 1; }
+parse_out=$(timeout 120 "$GODOT" --headless --path . --editor --quit 2>&1) || { echo "$parse_out"; exit 1; }\necho "$parse_out"\n! grep -qE "(SCRIPT ERROR|Parse Error:|Failed to load script)" <<<"$parse_out" || { echo "Erro de parser GDScript detectado"; exit 1; }\nout=$(timeout 120 "$GODOT" --headless --path . -s tests/run_tests.gd 2>&1) || { echo "$out"; exit 1; }
 echo "$out"
 grep -q "TESTES OK" <<<"$out" && ! grep -q "SCRIPT ERROR" <<<"$out"
 save_out=$(timeout 120 "$GODOT" --headless --path . -s tests/test_save.gd 2>&1) || { echo "$save_out"; exit 1; }
