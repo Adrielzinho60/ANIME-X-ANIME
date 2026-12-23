@@ -15,7 +15,6 @@ func _run() -> void:
 	_cleanup()
 	manager = ManagerScript.new()
 	manager.path = test_path
-	root.add_child(manager)
 	manager.load_game()
 
 	# Ida e volta.
@@ -26,7 +25,6 @@ func _run() -> void:
 	_check(first_save_error == OK, "gravação inicial: " + error_string(first_save_error))
 	var second: Variant = ManagerScript.new()
 	second.path = test_path
-	root.add_child(second)
 	_check(second.load_game(), "leitura do save")
 	_check(second.data.level == 7 and second.data.xp == 125, "round-trip de nível e XP")
 	_check(second.data.inventory.get("pocao", 0) == 3, "round-trip do inventário")
@@ -51,7 +49,6 @@ func _run() -> void:
 	_check(repeated == starter, "personagem inicial não muda")
 	var third: Variant = ManagerScript.new()
 	third.path = test_path
-	root.add_child(third)
 	_check(third.load_game() and third.data.starter_id == starter, "personagem inicial persiste")
 
 	# Reset não pode permitir que o backup antigo restaure progresso.
@@ -61,7 +58,6 @@ func _run() -> void:
 	_write_text(test_path, "corrupção após reset")
 	var after_reset: Variant = ManagerScript.new()
 	after_reset.path = test_path
-	root.add_child(after_reset)
 	_check(not after_reset.load_game(), "backup antigo não ressuscita progresso")
 
 	_cleanup()
