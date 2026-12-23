@@ -2,6 +2,7 @@ extends SceneTree
 ## Testa o fluxo de confirmação sem tocar no save real do jogador.
 
 const PanelScript = preload("res://src/ui/settings_panel.gd")
+const ManagerScript = preload("res://src/save/save_manager.gd")
 const TEST_PATH := "user://settings_reset_ui_test.json"
 var failures := 0
 
@@ -11,11 +12,14 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	SaveManager.path = TEST_PATH
-	SaveManager.data = SaveData.new()
-	SaveManager.data.level = 42
-	SaveManager.data.xp = 900
-	_check(SaveManager.save_game() == OK, "prepara save isolado")
+	var save_manager: Node = ManagerScript.new()
+	save_manager.name = "SaveManager"
+	save_manager.path = TEST_PATH
+	save_manager.data = SaveData.new()
+	save_manager.data.level = 42
+	save_manager.data.xp = 900
+	root.add_child(save_manager)
+	_check(save_manager.save_game() == OK, "prepara save isolado")
 
 	var panel := PanelScript.new()
 	root.add_child(panel)
@@ -27,13 +31,14 @@ func _run() -> void:
 
 	if reset_button != null and notice != null and confirmation != null:
 		reset_button.pressed.emit()
-		_check(SaveManager.data.level == 42, "abrir aviso não apaga progresso")
+		_check(save_manager.data.level == 42, "abrir aviso não apaga progresso")
 		notice.confirmed.emit()
 		_check(SaveManager.data.level == 42, "primeira confirmação não apaga progresso")
 		confirmation.confirmed.emit()
-		_check(SaveManager.data.level == 1 and SaveManager.data.xp == 0, "segunda confirmação executa reset")
+		_check(SaveManager.data.level == 1 and save_manager.data.xp == 0, "segunda confirmação executa reset")
 
 	panel.free()
+	save_manager.free()
 	for suffix in ["", ".bak", ".tmp"]:
 		var file_path: String = TEST_PATH + str(suffix)
 		if FileAccess.file_exists(file_path):
