@@ -3,35 +3,26 @@
 Atualizado: 2026-12-23
 
 ## Trabalho atual
-- Etapa: 1 — SaveManager, configurações e redefinição do progresso.
-- Branch: `gpt/save-manager-stage-1`.
-- PR: #1 (rascunho; não mesclar sem aprovação do diretor).
+- Etapa: 2 — primeira versão jogável.
+- Branch: `gpt/first-playable-island`.
+- Base: `gpt/save-manager-stage-1` (PR #1 continua separado).
+- Não mesclar na main sem aprovação do diretor.
 
 ## Implementado nesta branch
-- `SaveData`: estrutura versionada para progresso, personagens, mundos, missões, inventário, recursos, recompensas e estatísticas.
-- `SaveManager`: JSON + SHA-256, validação antes da gravação, arquivo temporário, backup, recuperação e bloqueio de sobrescrita de save ilegível.
-- Sorteio do personagem inicial apenas uma vez, com persistência imediata.
-- Reset integral com remoção do backup antigo.
-- Configurações: botão de reset com aviso inicial e confirmação final.
-- Exportação Android configurada para um único APK Universal (ARM32 + ARM64).
-- CI executa testes de Settings e SaveManager antes de exportar; a confirmação dupla da interface precisa de validação visual no APK.
+- Cena inicial passa a abrir a ilha 3D procedural.
+- Cinco personagens definidos com classes, raridades, atributos e habilidades próprias.
+- Sorteio inicial usa SaveManager existente e persiste o resultado uma única vez.
+- HUD com controles direcionais touch, ataque, habilidade, seleção de personagem e menu de portais.
+- Ilha com terreno, água, vegetação, cristais e cinco estruturas de portal.
+- Portais de destino para três mundos; mundos 2 e 3 mostram requisitos e permanecem bloqueados até a progressão ser implementada.
+- Dois portais extras iniciam encontros simples contra chefes; vitória concede cristal dimensional.
 
-## Última validação
-- GitHub Actions: **sucesso** no run [#51366589394](https://github.com/Adrielzinho60/ANIME-X-ANIME/actions/runs/51366589394).
-- Testes de SaveManager: ida e volta, backup, corrupção, temporário abandonado, sorteio único, reset e bloqueio de gravação em save ilegível — todos passaram.
-- APK exportado: `build/anime-x-anime-universal.apk`.
-- ABI confirmadas dentro do APK: `arm64-v8a` e `armeabi-v7a`.
-- Assinatura Android verificada por `apksigner`.
-- Artefato CI: [apks](https://github.com/Adrielzinho60/ANIME-X-ANIME/actions/runs/51366589394/artifacts/17676284120).
+## Limitações conhecidas
+- Modelos de personagem e cenário são meshes procedurais temporárias; ainda não são modelos anime finais.
+- Ainda não há rig/clip de animação, IA de chefe, combate com hitbox/alcance, missões nem desbloqueio de mundos/personagens.
+- O botão de ataque é um primeiro loop de teste, não o sistema de combate final.
 
-## Pendências antes de aprovar a etapa 1
-1. Validar a interface de reset no APK em aparelho Android.
-2. Confirmar persistência após fechar/reabrir o jogo no aparelho.
-3. Aprovação do diretor; manter PR sem merge até autorização.
-
-## Regras de colaboração
-- Não trabalhar diretamente na `main`.
-- Não mesclar PR sem autorização explícita.
-- Não declarar etapa concluída só com compilação; testes no aparelho e aprovação são necessários.
-
-
+## Validação pendente
+- Executar CI e corrigir erros de parser/execução.
+- Instalar e testar em Android ARM32 e ARM64.
+- Validar controles, sorteio persistente, seleção e portais no aparelho.
