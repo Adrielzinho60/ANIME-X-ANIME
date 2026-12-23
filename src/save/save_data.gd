@@ -68,7 +68,7 @@ static func from_dictionary(value: Variant) -> SaveData:
 	result.xp = int(value.xp)
 	result.starter_id = StringName(value.starter_id)
 	result.owned_characters = value.owned_characters.duplicate(true)
-	result.unlocked_worlds = value.unlocked_worlds.duplicate(true)
+	result.unlocked_worlds = _normalize_integer_array(value.unlocked_worlds)
 	result.completed_missions = value.completed_missions.duplicate(true)
 	result.inventory = _normalize_counts(value.inventory)
 	result.resources = _normalize_counts(value.resources)
@@ -91,4 +91,13 @@ static func _normalize_counts(source: Dictionary) -> Dictionary:
 	var result: Dictionary = {}
 	for key in source:
 		result[key] = int(source[key])
+	return result
+
+
+static func _normalize_integer_array(source: Array) -> Array:
+	var result: Array = []
+	for value in source:
+		if not _is_integer_number(value):
+			return []
+		result.append(int(value))
 	return result
