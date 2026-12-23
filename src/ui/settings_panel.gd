@@ -45,6 +45,7 @@ func _ready() -> void:
 	box.add_child(reset)
 
 	_reset_notice = AcceptDialog.new()
+	_reset_notice.name = "ResetNoticeDialog"
 	_reset_notice.title = "Atenção"
 	_reset_notice.dialog_text = "Esta ação apagará todo o progresso salvo, incluindo personagens, mundos, missões e inventário. Deseja continuar?"
 	_reset_notice.get_ok_button().text = "Continuar"
@@ -52,6 +53,7 @@ func _ready() -> void:
 	add_child(_reset_notice)
 
 	_reset_confirmation = ConfirmationDialog.new()
+	_reset_confirmation.name = "ResetConfirmationDialog"
 	_reset_confirmation.title = "Confirmação final"
 	_reset_confirmation.dialog_text = "Tem certeza? Todo o progresso será apagado e não poderá ser recuperado."
 	_reset_confirmation.get_ok_button().text = "Sim, apagar tudo"
@@ -60,6 +62,7 @@ func _ready() -> void:
 	add_child(_reset_confirmation)
 
 	_reset_result = AcceptDialog.new()
+	_reset_result.name = "ResetResultDialog"
 	_reset_result.title = "Redefinição"
 	add_child(_reset_result)
 
