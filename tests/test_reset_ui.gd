@@ -35,7 +35,7 @@ func _run() -> void:
 		notice.confirmed.emit()
 		_check(save_manager.data.level == 42, "primeira confirmação não apaga progresso")
 		confirmation.confirmed.emit()
-		_check(SaveManager.data.level == 1 and save_manager.data.xp == 0, "segunda confirmação executa reset")
+		_check(save_manager.data.level == 1 and save_manager.data.xp == 0, "segunda confirmação executa reset")
 
 	panel.free()
 	save_manager.free()
