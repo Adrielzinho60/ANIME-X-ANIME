@@ -109,7 +109,7 @@ func _read_valid(file_path: String) -> SaveData:
 		return null
 	var envelope_text := file.get_as_text()
 	file.close()
-	var envelope: Variant = JSON.parse_string(envelope_text)
+	var envelope: Variant = _parse_json(envelope_text)
 	if typeof(envelope) != TYPE_DICTIONARY:
 		return null
 	if typeof(envelope.get("payload_json")) != TYPE_STRING:
@@ -119,7 +119,7 @@ func _read_valid(file_path: String) -> SaveData:
 	var payload_json: String = envelope.payload_json
 	if _checksum(payload_json) != envelope.checksum:
 		return null
-	var payload: Variant = JSON.parse_string(payload_json)
+	var payload: Variant = _parse_json(payload_json)
 	return SaveDataType.from_dictionary(payload)
 
 
@@ -140,7 +140,7 @@ func _write_bytes_atomic(destination_abs: String, bytes: PackedByteArray, keep_b
 		push_error("Save temp readback mismatch: expected %d bytes, got %d" % [bytes.size(), check_bytes.size()])
 		return ERR_FILE_CORRUPT
 	var temp_text := check_bytes.get_string_from_utf8()
-	var envelope: Variant = JSON.parse_string(temp_text)
+	var envelope: Variant = _parse_json(temp_text)
 	if typeof(envelope) != TYPE_DICTIONARY:
 		push_error("Save temp envelope JSON invalid: " + temp_text)
 		return ERR_FILE_CORRUPT
@@ -190,3 +190,10 @@ func _absolute(value: String) -> String:
 	if value.begins_with("user://") or value.begins_with("res://"):
 		return ProjectSettings.globalize_path(value)
 	return value
+
+
+func _parse_json(value: String) -> Variant:
+	var parser := JSON.new()
+	if parser.parse(value) != OK:
+		return null
+	return parser.data
