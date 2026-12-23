@@ -15,7 +15,7 @@ grep -q "SAVE TESTS OK" <<<"$save_out" && ! grep -q "SCRIPT ERROR" <<<"$save_out
 apk="build/anime-x-anime-universal.apk"
 "$GODOT" --headless --path . --export-debug "Android Universal" "$apk"
 found=$(unzip -Z1 "$apk" | awk -F/ '$1=="lib"{print $2}' | sort -u | xargs)
-expected="armeabi-v7a arm64-v8a"
+expected="arm64-v8a armeabi-v7a"
 [ "$found" = "$expected" ] || { echo "ABIs incorretas em $apk: $found"; exit 1; }
 apksigner verify "$apk"
 echo "ok $apk [$found]"
