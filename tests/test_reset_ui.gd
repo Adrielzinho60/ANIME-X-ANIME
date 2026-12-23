@@ -33,9 +33,9 @@ func _run() -> void:
 		confirmation.confirmed.emit()
 		_check(SaveManager.data.level == 1 and SaveManager.data.xp == 0, "segunda confirmação executa reset")
 
-	panel.queue_free()
+	panel.free()
 	for suffix in ["", ".bak", ".tmp"]:
-		var file_path := TEST_PATH + suffix
+		var file_path: String = TEST_PATH + str(suffix)
 		if FileAccess.file_exists(file_path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(file_path))
 	print("RESET UI TESTS OK" if failures == 0 else "RESET UI TESTS FALHARAM")
