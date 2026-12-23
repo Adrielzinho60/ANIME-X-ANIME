@@ -17,12 +17,12 @@ Atualizado: 2026-12-23
 - CI executa testes de Settings e SaveManager antes de exportar; a confirmação dupla da interface precisa de validação visual no APK.
 
 ## Última validação
-- GitHub Actions: **sucesso** no run [#51364333415](https://github.com/Adrielzinho60/ANIME-X-ANIME/actions/runs/51364333415).
+- GitHub Actions: **sucesso** no run [#51366589394](https://github.com/Adrielzinho60/ANIME-X-ANIME/actions/runs/51366589394).
 - Testes de SaveManager: ida e volta, backup, corrupção, temporário abandonado, sorteio único, reset e bloqueio de gravação em save ilegível — todos passaram.
 - APK exportado: `build/anime-x-anime-universal.apk`.
 - ABI confirmadas dentro do APK: `arm64-v8a` e `armeabi-v7a`.
 - Assinatura Android verificada por `apksigner`.
-- Artefato CI: [apks](https://github.com/Adrielzinho60/ANIME-X-ANIME/actions/runs/51364333415/artifacts/17674404399).
+- Artefato CI: [apks](https://github.com/Adrielzinho60/ANIME-X-ANIME/actions/runs/51366589394/artifacts/17676284120).
 
 ## Pendências antes de aprovar a etapa 1
 1. Validar a interface de reset no APK em aparelho Android.
