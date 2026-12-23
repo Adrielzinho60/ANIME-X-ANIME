@@ -137,17 +137,22 @@ func _write_bytes_atomic(destination_abs: String, bytes: PackedByteArray, keep_b
 	temp_file.close()
 	var check_bytes := FileAccess.get_file_as_bytes(temp_abs)
 	if check_bytes != bytes:
+		push_error("Save temp readback mismatch: expected %d bytes, got %d" % [bytes.size(), check_bytes.size()])
 		return ERR_FILE_CORRUPT
 	var temp_text := check_bytes.get_string_from_utf8()
 	var envelope: Variant = JSON.parse_string(temp_text)
 	if typeof(envelope) != TYPE_DICTIONARY:
+		push_error("Save temp envelope JSON invalid: " + temp_text)
 		return ERR_FILE_CORRUPT
 	if typeof(envelope.get("payload_json")) != TYPE_STRING or typeof(envelope.get("checksum")) != TYPE_STRING:
+		push_error("Save temp envelope fields invalid")
 		return ERR_FILE_CORRUPT
 	var payload_json: String = envelope.payload_json
 	if _checksum(payload_json) != envelope.checksum:
+		push_error("Save temp checksum mismatch")
 		return ERR_FILE_CORRUPT
 	if SaveDataType.from_dictionary(JSON.parse_string(payload_json)) == null:
+		push_error("Save temp payload schema invalid: " + payload_json)
 		return ERR_FILE_CORRUPT
 
 	var backup_abs := destination_abs + ".bak"
