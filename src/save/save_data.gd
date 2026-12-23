@@ -44,11 +44,11 @@ static func from_dictionary(value: Variant) -> SaveData:
 	for key in required:
 		if not value.has(key):
 			return null
-	if typeof(value.version) != TYPE_INT or value.version != CURRENT_VERSION:
+	if not _is_integer_number(value.version) or int(value.version) != CURRENT_VERSION:
 		return null
-	if typeof(value.level) != TYPE_INT or value.level < 1:
+	if not _is_integer_number(value.level) or int(value.level) < 1:
 		return null
-	if typeof(value.xp) != TYPE_INT or value.xp < 0:
+	if not _is_integer_number(value.xp) or int(value.xp) < 0:
 		return null
 	if typeof(value.starter_id) != TYPE_STRING:
 		return null
@@ -60,22 +60,35 @@ static func from_dictionary(value: Variant) -> SaveData:
 			return null
 	for key in ["inventory", "resources"]:
 		for item_id in value[key]:
-			if typeof(item_id) != TYPE_STRING or typeof(value[key][item_id]) != TYPE_INT or value[key][item_id] < 0:
+			if typeof(item_id) != TYPE_STRING or not _is_integer_number(value[key][item_id]) or int(value[key][item_id]) < 0:
 				return null
 	var result := SaveData.new()
-	result.version = value.version
-	result.level = value.level
-	result.xp = value.xp
+	result.version = int(value.version)
+	result.level = int(value.level)
+	result.xp = int(value.xp)
 	result.starter_id = StringName(value.starter_id)
 	result.owned_characters = value.owned_characters.duplicate(true)
 	result.unlocked_worlds = value.unlocked_worlds.duplicate(true)
 	result.completed_missions = value.completed_missions.duplicate(true)
-	result.inventory = value.inventory.duplicate(true)
-	result.resources = value.resources.duplicate(true)
+	result.inventory = _normalize_counts(value.inventory)
+	result.resources = _normalize_counts(value.resources)
 	result.claimed_rewards = value.claimed_rewards.duplicate(true)
 	result.stats = value.stats.duplicate(true)
 	if not result.unlocked_worlds.has(1):
 		return null
 	if not result.starter_id.is_empty() and not result.owned_characters.has(String(result.starter_id)):
 		return null
+	return result
+
+
+static func _is_integer_number(value: Variant) -> bool:
+	if typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT:
+		return false
+	return float(value) == floor(float(value))
+
+
+static func _normalize_counts(source: Dictionary) -> Dictionary:
+	var result: Dictionary = {}
+	for key in source:
+		result[key] = int(source[key])
 	return result
