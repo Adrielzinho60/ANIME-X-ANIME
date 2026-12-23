@@ -1,6 +1,10 @@
 extends Control
 ## Tela de configurações. Novas opções entram apenas quando funcionarem.
 
+var _reset_notice: AcceptDialog
+var _reset_confirmation: ConfirmationDialog
+var _reset_result: AcceptDialog
+
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -32,9 +36,53 @@ func _ready() -> void:
 	fps.toggled.connect(Settings.set_show_fps)
 	box.add_child(fps)
 
+	var reset := Button.new()
+	reset.name = "ResetProgressButton"
+	reset.text = "Redefinir todo o progresso"
+	reset.custom_minimum_size = Vector2(520, 88)
+	reset.add_theme_font_size_override("font_size", 30)
+	reset.pressed.connect(_on_reset_pressed)
+	box.add_child(reset)
+
+	_reset_notice = AcceptDialog.new()
+	_reset_notice.title = "Atenção"
+	_reset_notice.dialog_text = "Esta ação apagará todo o progresso salvo, incluindo personagens, mundos, missões e inventário. Deseja continuar?"
+	_reset_notice.get_ok_button().text = "Continuar"
+	_reset_notice.confirmed.connect(_on_reset_notice_confirmed)
+	add_child(_reset_notice)
+
+	_reset_confirmation = ConfirmationDialog.new()
+	_reset_confirmation.title = "Confirmação final"
+	_reset_confirmation.dialog_text = "Tem certeza? Todo o progresso será apagado e não poderá ser recuperado."
+	_reset_confirmation.get_ok_button().text = "Sim, apagar tudo"
+	_reset_confirmation.get_cancel_button().text = "Cancelar"
+	_reset_confirmation.confirmed.connect(_on_reset_confirmed)
+	add_child(_reset_confirmation)
+
+	_reset_result = AcceptDialog.new()
+	_reset_result.title = "Redefinição"
+	add_child(_reset_result)
+
 	var back := Button.new()
 	back.text = "Voltar"
 	back.custom_minimum_size = Vector2(520, 88)
 	back.add_theme_font_size_override("font_size", 30)
 	back.pressed.connect(queue_free)
 	box.add_child(back)
+
+
+func _on_reset_pressed() -> void:
+	_reset_notice.popup_centered()
+
+
+func _on_reset_notice_confirmed() -> void:
+	_reset_confirmation.popup_centered()
+
+
+func _on_reset_confirmed() -> void:
+	var reset_error: Error = SaveManager.reset_all()
+	if reset_error == OK:
+		_reset_result.dialog_text = "Todo o progresso foi redefinido. Um novo personagem inicial será sorteado quando uma nova partida começar."
+	else:
+		_reset_result.dialog_text = "Não foi possível redefinir o progresso. O save anterior foi preservado. Erro: %s" % error_string(reset_error)
+	_reset_result.popup_centered()
