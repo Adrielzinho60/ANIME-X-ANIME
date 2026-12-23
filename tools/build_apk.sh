@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# Gera um APK Universal (ARM32 + ARM64). Requer: godot 4.7.2 ($GODOT), export templates,
-# Android SDK configurado nas preferências do editor e keystore de debug.
+# Gera um APK Universal (ARM32 + ARM64).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 GODOT="${GODOT:-godot}"
 mkdir -p build
 "$GODOT" --headless --path . --import
-parse_out=$(timeout 120 "$GODOT" --headless --path . --editor --quit 2>&1) || { echo "$parse_out"; exit 1; }\necho "$parse_out"\n! grep -qE "(SCRIPT ERROR|Parse Error:|Failed to load script)" <<<"$parse_out" || { echo "Erro de parser GDScript detectado"; exit 1; }\nout=$(timeout 120 "$GODOT" --headless --path . -s tests/run_tests.gd 2>&1) || { echo "$out"; exit 1; }
+scene_out=$(timeout 60 "$GODOT" --headless --path . --quit-after 2 2>&1) || { echo "$scene_out"; exit 1; }
+echo "$scene_out"
+! grep -qE "(SCRIPT ERROR|Parse Error:|Failed to load script)" <<<"$scene_out" || { echo "Erro de parser/execução GDScript detectado"; exit 1; }
+out=$(timeout 120 "$GODOT" --headless --path . -s tests/run_tests.gd 2>&1) || { echo "$out"; exit 1; }
 echo "$out"
 grep -q "TESTES OK" <<<"$out" && ! grep -q "SCRIPT ERROR" <<<"$out"
 save_out=$(timeout 120 "$GODOT" --headless --path . -s tests/test_save.gd 2>&1) || { echo "$save_out"; exit 1; }
