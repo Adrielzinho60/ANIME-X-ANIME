@@ -13,12 +13,12 @@
 ## Camadas
 - `data/`: Resources (.tres) de personagens, missões, mundos, inimigos. Conteúdo sem código.
 - `src/`: lógica. `scenes/`: composição visual. `assets/`: modelos, animações, áudio.
-- Autoloads (a criar na etapa que os usar): `SaveManager`, `GameState`, `SceneRouter`, `AudioManager`, `EventBus`.
+- Autoloads: `Settings` e `SaveManager` implementados; `GameState`, `SceneRouter`, `AudioManager` e `EventBus` serão criados quando necessários.
 - Sistemas se comunicam por sinais; UI nunca altera o save diretamente.
 
 ## Salvamento (etapa 1)
-JSON versionado em `user://`, com checksum. Grava em `.tmp`, relê para validar, mantém `.bak`, renomeia.
-Reset grava um estado novo pelo mesmo caminho atômico e apaga o `.bak`, para nunca ficar pela metade.
+JSON versionado em `user://`, com checksum SHA-256 sobre o payload serializado. Grava em `.tmp`, relê e valida o conteúdo, mantém `.bak` e renomeia. Save corrompido é recuperado do backup; sem backup válido, a gravação é bloqueada e o arquivo é preservado.
+Reset grava um estado novo pelo mesmo caminho atômico e remove o `.bak`; a interface exige duas confirmações antes de executar.
 O sorteio inicial só ocorre se não houver personagem inicial salvo.
 
 ## Personagens
