@@ -34,3 +34,4 @@ Atualizado: 2026-12-23
 - Não trabalhar diretamente na `main`.
 - Não mesclar PR sem autorização explícita.
 - Não declarar etapa concluída só com compilação; testes no aparelho e aprovação são necessários.
+
