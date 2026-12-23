@@ -35,7 +35,7 @@ func load_game() -> bool:
 		push_warning("Save recuperado em memória, mas não foi possível restaurar o arquivo.")
 		return true
 	_load_blocked = true
-	push_error("Save ilegível e sem backup válido. O arquivo foi preservado; gravações bloqueadas.")
+	push_warning("Save ilegível e sem backup válido. O arquivo foi preservado; gravações bloqueadas.")
 	return false
 
 
