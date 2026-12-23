@@ -33,7 +33,7 @@ func _run() -> void:
 		reset_button.pressed.emit()
 		_check(save_manager.data.level == 42, "abrir aviso não apaga progresso")
 		notice.confirmed.emit()
-		_check(SaveManager.data.level == 42, "primeira confirmação não apaga progresso")
+		_check(save_manager.data.level == 42, "primeira confirmação não apaga progresso")
 		confirmation.confirmed.emit()
 		_check(SaveManager.data.level == 1 and save_manager.data.xp == 0, "segunda confirmação executa reset")
 
