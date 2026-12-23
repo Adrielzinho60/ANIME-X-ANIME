@@ -173,6 +173,10 @@ func _write_bytes_atomic(destination_abs: String, bytes: PackedByteArray, keep_b
 	if not keep_backup and FileAccess.file_exists(backup_abs):
 		var cleanup_error := DirAccess.remove_absolute(backup_abs)
 		if cleanup_error != OK:
+			if FileAccess.file_exists(destination_abs):
+				DirAccess.remove_absolute(destination_abs)
+			if FileAccess.file_exists(backup_abs):
+				DirAccess.rename_absolute(backup_abs, destination_abs)
 			return cleanup_error
 	return OK
 
