@@ -1,0 +1,57 @@
+name: APK Android
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: 4.7.2-stable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Godot + templates
+        run: |
+          B=https://github.com/godotengine/godot/releases/download/$GODOT_VERSION
+          curl -sSLfO $B/Godot_v${GODOT_VERSION}_linux.x86_64.zip
+          curl -sSLfO $B/Godot_v${GODOT_VERSION}_export_templates.tpz
+          unzip -q Godot_v${GODOT_VERSION}_linux.x86_64.zip -d $HOME/godot
+          T=$HOME/.local/share/godot/export_templates/${GODOT_VERSION/-/.}
+          mkdir -p $T && unzip -q -j Godot_v${GODOT_VERSION}_export_templates.tpz 'templates/android*' 'templates/version.txt' -d $T
+          echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}_linux.x86_64" >> $GITHUB_ENV
+      # A mesma chave entre builds permite atualizar o APK sem desinstalar.
+      - name: Recuperar chave de teste
+        uses: actions/cache@v4
+        with:
+          path: ~/debug.keystore
+          key: android-debug-keystore-v1
+      - name: SDK e chave de assinatura
+        run: |
+          [ -f $HOME/debug.keystore ] || keytool -genkeypair -keystore $HOME/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -validity 10000 -dname "CN=Android Debug"
+          mkdir -p $HOME/.config/godot
+          cat > $HOME/.config/godot/editor_settings-4.7.tres <<CFG
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$HOME/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          CFG
+          echo "$(ls -d $ANDROID_HOME/build-tools/* | tail -1)" >> $GITHUB_PATH
+      - run: tools/build_apk.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: apks, path: build/*.apk }
+      - name: Publicar APKs de teste
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view teste >/dev/null 2>&1 || gh release create teste --prerelease --target "$GITHUB_SHA" --title "APK de teste" --notes "Compilação mais recente da main."
+          gh release upload teste build/*.apk --clobber
