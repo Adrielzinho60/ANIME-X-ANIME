@@ -342,8 +342,8 @@ func _open_destinations() -> void:
 	for i in range(3):
 		var index := i + 1
 		var unlocked := SaveManager.data.unlocked_worlds.has(index)
-		var label := WORLD_NAMES[i] + (" — VIAJAR" if unlocked else " — BLOQUEADO (nível %d + missão especial)" % (index * 10))
-		var b := _make_button(label, Vector2(0, 54))
+		var label_text: String = str(WORLD_NAMES[i]) + (" — VIAJAR" if unlocked else " — BLOQUEADO (nível %d + missão especial)" % (index * 10))
+		var b := _make_button(label_text, Vector2(0, 54))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.disabled = not unlocked
 		b.pressed.connect(func(): _travel_to_world(index))
