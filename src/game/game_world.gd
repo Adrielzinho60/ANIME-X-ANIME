@@ -410,7 +410,7 @@ func _use_skill() -> void:
 	if boss_active:
 		boss_health = maxi(0, boss_health - int(info.power * 2))
 		if boss_health == 0:
-		_defeat_boss()
+			_defeat_boss()
 
 func _defeat_boss() -> void:
 	boss_active = false
