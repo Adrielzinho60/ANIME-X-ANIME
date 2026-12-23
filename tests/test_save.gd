@@ -64,6 +64,10 @@ func _run() -> void:
 	_check(FileAccess.get_file_as_bytes(test_path) == corrupt_before, "save ilegível não é sobrescrito")
 
 	_cleanup()
+	after_reset.free()
+	third.free()
+	second.free()
+	manager.free()
 	print("SAVE TESTS OK" if failures == 0 else "SAVE TESTS FALHARAM")
 	quit(1 if failures > 0 else 0)
 
