@@ -75,18 +75,18 @@ func _ready() -> void:
 
 
 func _on_reset_pressed() -> void:
-	_reset_notice.popup_centered()
+	_show_dialog(_reset_notice)
 
 
 func _on_reset_notice_confirmed() -> void:
-	_reset_confirmation.popup_centered()
+	_show_dialog(_reset_confirmation)
 
 
 func _on_reset_confirmed() -> void:
 	var save_manager := get_node_or_null("/root/SaveManager")
 	if save_manager == null:
 		_reset_result.dialog_text = "O sistema de salvamento não está disponível."
-		_reset_result.popup_centered()
+		_show_dialog(_reset_result)
 		return
 	var reset_error: Error = save_manager.reset_all()
 	if reset_error == OK:
@@ -94,3 +94,8 @@ func _on_reset_confirmed() -> void:
 	else:
 		_reset_result.dialog_text = "Não foi possível redefinir o progresso. O save anterior foi preservado. Erro: %s" % error_string(reset_error)
 	_reset_result.popup_centered()
+
+
+func _show_dialog(dialog: Window) -> void:
+	if DisplayServer.get_name() != "headless":
+		dialog.popup_centered()
