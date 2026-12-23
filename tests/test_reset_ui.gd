@@ -12,7 +12,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var save_manager: Node = ManagerScript.new()
+	var save_manager: Variant = ManagerScript.new()
 	save_manager.name = "SaveManager"
 	save_manager.path = TEST_PATH
 	save_manager.data = SaveData.new()
